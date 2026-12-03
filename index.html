@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>삶과 사역 돌아보기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 따뜻하고 차분한 성찰. 평가가 아니라 걸어온 길을 돌아보기
+   IDEA: 새벽 숲길을 따라 걷는 한 장의 성찰 노트
+   PICTURE: 언덕과 오솔길, 아침 해 / 네 개의 배터리와 굴러가는 다섯 조각 바퀴
+   COLOUR and TYPE: 숲색 #1E4D3A, 풀빛 바탕, 햇살 노랑 포인트 / 제목 Gowun Dodum, 본문 Noto Sans KR
+   LAYOUT: 휴대폰 한 열, 단계별 화면 */
+:root{color-scheme:light;--bg:#F3F7F2;--ink:#17392B;--sub:#4E6B5C;--line:#CFDDD3;--card:#FFFFFF;--acc:#1E4D3A;--sun:#F2C14E;--soft:#DCE8DF;--cell:#EEF3EF;--err:#B3261E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#E4EFE6}
+body{color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+.hero{display:block;width:100%;height:150px}
+.hero.big{height:300px}.hero.sm{height:110px}
+.step{display:none;flex-direction:column;flex:1}
+.step.cur{display:flex}
+.body{padding:18px 24px 0;display:flex;flex-direction:column;gap:14px;flex:1}
+.prog{display:flex;align-items:center;gap:10px}
+.prog .bar{flex:1;height:6px;border-radius:9px;background:var(--soft)}
+.prog .bar i{display:block;height:6px;border-radius:9px;background:var(--sun);transition:width .3s}
+.prog span{font-size:13px;color:var(--sub)}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;background:var(--soft);color:var(--acc);border-radius:99px;padding:4px 12px}
+.tag i{width:9px;height:9px;border-radius:50%}
+h1,h2{font-family:"Gowun Dodum",sans-serif;font-weight:400;margin:0;color:var(--ink)}
+h1{font-size:26px;line-height:1.3}
+h1.xl{font-size:34px}
+h1.fit{white-space:nowrap;overflow:hidden;font-size:26px}
+h2{font-size:19px}
+.lead{margin:0;font-size:14px;line-height:1.65;color:var(--sub)}
+.motto{margin:-4px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5;color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font-size:13px;background:var(--soft);color:var(--acc);border-radius:99px;padding:6px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px}
+.anon{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px}
+.anon p{margin:0;font-size:14px;line-height:1.6}
+.grp{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--acc)}
+.q{display:flex;flex-direction:column;gap:10px;padding:2px 0 8px}
+.q p{margin:0;font-size:16px;line-height:1.55}
+.q.miss p{color:var(--err)}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.opts button{height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:12px;line-height:1.3;padding:0 2px;word-break:keep-all}
+.opts button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.bq{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.bq p{margin:0;font-size:15px;line-height:1.55}
+.bq b{font-family:"Gowun Dodum",sans-serif;font-weight:400;font-size:17px;color:var(--acc);margin-right:6px}
+.bq.miss p{color:var(--err)}
+.bat{display:flex;align-items:center;gap:8px}
+.zero{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:12px}
+.zero.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.cellsw{flex:1;display:flex;align-items:center}
+.cells{flex:1;display:flex;gap:4px;padding:4px;border:2px solid var(--acc);border-radius:11px;background:var(--card)}
+.cells button{flex:1;height:38px;border:0;border-radius:6px;background:var(--cell);padding:0}
+.cells button.on{background:var(--sun)}
+.nub{width:6px;height:16px;background:var(--acc);border-radius:0 3px 3px 0}
+.anch{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--sub)}
+label.lab{font-size:13px;font-weight:700;color:var(--acc)}
+textarea{width:100%;height:240px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 16px;font-size:16px;line-height:1.6;resize:vertical}
+textarea::placeholder{color:#7D9488}
+.note{margin:0;font-size:13px;color:var(--sub)}
+.err{margin:0;font-size:14px;color:var(--err);min-height:1.2em}
+.sp{flex:1}
+.nav{display:flex;gap:10px;padding:8px 0 28px}
+.btn{height:52px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:15px;width:96px;flex:none}
+.btn.go{flex:1;width:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px;font-weight:700}
+.small{margin:0;font-size:13px;color:var(--sub)}
+.rb{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px}
+.rb span{font-size:15px;font-weight:500}
+.rcw{display:flex;align-items:center}
+.rc{flex:1;display:flex;gap:4px;padding:4px;border:2px solid var(--acc);border-radius:9px}
+.rc i{flex:1;height:22px;border-radius:5px;background:var(--cell)}
+.rc i.on{background:var(--sun)}
+.rnub{width:5px;height:14px;background:var(--acc);border-radius:0 3px 3px 0}
+.fig{position:relative;height:240px;margin:0 -6px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px}
+.lg span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.lg i{width:11px;height:11px;border-radius:3px}
+details summary{cursor:pointer;font-size:14px;color:var(--sub);padding:8px 0;min-height:44px;display:flex;align-items:center}
+details p{margin:4px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5;color:var(--acc)}
+.status{margin:0;font-size:14px;color:var(--sub)}
+.status.bad{color:var(--err)}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;min-height:44px;align-self:center}
+.confirm{display:none;flex-direction:column;gap:10px;padding:14px 16px;border-radius:18px;background:var(--soft);font-size:15px}
+.confirm.on{display:flex}
+.col{display:flex;flex-direction:column;gap:12px}
+.type{margin:-6px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:28px;line-height:1.25;color:var(--acc)}
+.txt{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+.callout{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}
+.sec{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.eyebrow{margin:0;font-size:12px;font-weight:700;color:#3F7A5C}
+.ar{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.ar .hd{display:flex;align-items:center;gap:8px}.ar .hd i{width:10px;height:10px;border-radius:50%}
+.ar .hd span{font-size:15px;font-weight:500}.ar .hd b{margin-left:auto;font-size:17px}
+.pb{height:10px;border-radius:9px;background:var(--cell);overflow:hidden}.pb i{display:block;height:100%;border-radius:9px}
+.pb.s{height:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two .sub{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.kpi{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.kpi span{font-size:13px;color:var(--sub)}.kpi b{font-size:26px;line-height:1.3}.kpi small{font-size:12px;color:var(--sub)}
+.range{position:relative;height:44px}
+.range i{position:absolute;display:block}
+.range .track{left:0;right:0;top:20px;height:4px;border-radius:4px;background:var(--cell)}
+.range .fill{top:20px;height:4px;background:#A9CBB2}
+.range .dot{top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid #fff}
+.rlab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub);margin-top:-8px}
+.ico{display:flex;align-items:center;gap:8px}
+.it{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.it .ar2{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.it .ar2 i{width:8px;height:8px;border-radius:50%}
+.it p{margin:0;font-size:15px;line-height:1.55}
+.chip{align-self:flex-start;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;color:var(--acc);background:var(--soft)}
+.chip.lo{background:#FBF1D6}
+details.acc{border-top:1px solid var(--line)}
+details.acc summary{display:flex;align-items:center;gap:8px;min-height:48px;font-size:15px;color:var(--ink);list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary i{width:10px;height:10px;border-radius:50%}
+details.acc summary em{margin-left:auto;font-style:normal;font-size:13px;color:var(--sub)}
+details.acc summary svg{transition:transform .2s}details.acc[open] summary svg{transform:rotate(180deg)}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.qa p{margin:0;font-size:13px;line-height:1.55}.qa span{font-size:12px;font-weight:700;color:var(--acc);text-align:right}
+.nq{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.nq .n{flex:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.qq{margin:0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5}
+blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.saved{display:none;flex-direction:column;gap:10px;align-items:stretch}.saved.on{display:flex}
+.saved img{width:100%;border-radius:16px;border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.prog .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="step cur" data-s="intro">
+  <svg class="hero big" viewBox="0 0 390 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><rect width="390" height="150" fill="#E4EFE6"/><circle cx="300" cy="58" r="26" fill="#F2C14E"/><path d="M0,110 C70,70 140,72 210,100 C270,124 330,88 390,80 L390,150 L0,150 Z" fill="#A9CBB2"/><path d="M0,128 C90,98 170,112 250,126 C310,136 350,118 390,112 L390,150 L0,150 Z" fill="#3F7A5C"/><path d="M170,150 C190,132 214,124 236,150 Z" fill="#F3F7F2"/></svg>
+  <div class="body" style="padding-top:24px;gap:16px">
+    <p class="small">사역자 워크숍</p>
+    <h1 class="xl">삶과 사역<br>돌아보기</h1>
+    <p class="motto">지난 1년, 걸어온 길을 천천히 돌아보는 시간</p>
+    <p class="lead">이 진단은 평가가 아니라 지금의 나를 비춰 보는 거울입니다. 먼저 나에게 안부를 묻고, 다섯 영역을 거쳐, 교회에 전하고 싶은 마음을 적습니다.</p>
+    <div class="chips"><span>약 15분</span><span>35문항</span><span>익명</span></div>
+    <div class="card anon">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3c-4 4-7 6.5-7 10.5A7 7 0 0 0 12 21a7 7 0 0 0 7-7.5C19 9.5 16 7 12 3Z" fill="none" stroke="#3F7A5C" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 21V11" stroke="#3F7A5C" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <p>이름이나 직분은 묻지 않습니다.<br>응답은 익명으로 모이고, 결과는 이 화면에서 나만 봅니다.</p>
+    </div>
+    <div class="sp"></div>
+    <div class="nav"><button class="btn go" data-go="next">시작하기</button></div>
+  </div>
+</section>
+
+<section class="step" data-s="bat">
+  <svg class="hero sm" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="390" height="150" fill="#E4EFE6"/><circle cx="300" cy="58" r="26" fill="#F2C14E"/><path d="M0,110 C70,70 140,72 210,100 C270,124 330,88 390,80 L390,150 L0,150 Z" fill="#A9CBB2"/><path d="M0,128 C90,98 170,112 250,126 C310,136 350,118 390,112 L390,150 L0,150 Z" fill="#3F7A5C"/><path d="M170,150 C190,132 214,124 236,150 Z" fill="#F3F7F2"/></svg>
+  <div class="body" style="padding-top:16px;gap:12px">
+    <div class="prog"><div class="bar"><i></i></div><span></span></div>
+    <span class="tag">진단 시작 전</span>
+    <h1>나에게 묻는 안부</h1>
+    <p class="lead">잘하고 있는지보다, 지금 어떻게 지내는지가 먼저예요. 지금 이 순간에 가장 가까운 칸을 눌러 주세요.</p>
+    <div id="batQ"></div>
+    <p class="err" data-err></p>
+    <div class="sp"></div>
+    <div class="nav"><button class="btn" data-go="prev">이전</button><button class="btn go" data-go="next">다음</button></div>
+  </div>
+</section>
+
+<div id="areaSteps" style="display:contents"></div>
+
+<section class="step" data-s="memo">
+  <svg class="hero" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="390" height="150" fill="#E4EFE6"/><circle cx="300" cy="58" r="26" fill="#F2C14E"/><path d="M0,110 C70,70 140,72 210,100 C270,124 330,88 390,80 L390,150 L0,150 Z" fill="#A9CBB2"/><path d="M0,128 C90,98 170,112 250,126 C310,136 350,118 390,112 L390,150 L0,150 Z" fill="#3F7A5C"/><path d="M170,150 C190,132 214,124 236,150 Z" fill="#F3F7F2"/></svg>
+  <div class="body">
+    <div class="prog"><div class="bar"><i></i></div><span></span></div>
+    <span class="tag">마지막</span>
+    <h1>교회에 전하는 마음</h1>
+    <p class="lead">사역자로서 우리 교회에 건의하거나 바라는 것이 있다면 자유롭게 적어 주세요.</p>
+    <label class="lab" for="memo">교회에 전하고 싶은 것 (선택)</label>
+    <textarea id="memo" placeholder="더 성장하는 우리 교회를 위한 마음을 남겨 주세요."></textarea>
+    <p class="note">익명으로 전달됩니다.</p>
+    <div class="sp"></div>
+    <div class="nav"><button class="btn" data-go="prev">이전</button><button class="btn go" id="submit">결과 보기</button></div>
+  </div>
+</section>
+
+<section class="step" data-s="result">
+  <div class="body" style="padding:36px 20px 0;gap:14px">
+    <div id="report" style="display:flex;flex-direction:column;gap:14px;background:var(--bg);padding:4px 0">
+      <p class="small" id="rDate">삶과 사역 돌아보기</p>
+      <h1 style="font-size:30px;margin:-6px 0 4px">지금의 나</h1>
+
+      <div class="card col">
+        <p class="small">나의 바퀴 유형</p>
+        <p class="type" id="rType"></p>
+        <p class="txt" id="rTypeDesc"></p>
+        <div class="fig"><canvas id="wheel" role="img" aria-label="다섯 영역 점수로 만든 바퀴가 굴러가는 모습"></canvas></div>
+        <div class="lg" id="lg"></div>
+        <div class="callout" id="rLine"></div>
+      </div>
+
+      <div class="card col"><h2>나의 배터리</h2><div id="rBat" class="col"></div></div>
+
+      <div class="sec"><p class="eyebrow">숫자로 보기</p><p class="small">영역별로 얼마나 채웠는지 보여 줘요. 좋고 나쁨을 판단하지 않아요.</p></div>
+      <div class="card col" style="gap:8px"><h2>영역별 점수</h2><p class="small" style="margin-bottom:-4px">각 영역 6문항 · 개인 3 + 사역 3</p><div id="rAreas"></div></div>
+      <div class="card col">
+        <h2>전체 비율: 개인영역과 사역영역</h2>
+        <div class="two">
+          <div class="kpi"><span>개인영역</span><b id="kP"></b><small>어떤 사람으로 서 있는가</small></div>
+          <div class="kpi"><span>사역영역</span><b id="kM"></b><small>무엇을 하고 있는가</small></div>
+        </div>
+        <p class="txt" id="rPM"></p>
+      </div>
+      <div class="card col">
+        <h2>최고·최저 영역의 차이</h2>
+        <div class="range"><i class="track"></i><i class="fill" id="gFill"></i><i class="dot" id="gLo"></i><i class="dot" id="gHi"></i></div>
+        <div class="rlab"><span id="gLoT"></span><span id="gHiT"></span></div>
+        <p class="txt" id="rGap"></p>
+        <p class="small" style="font-size:13px;line-height:1.6">이 차이가 클수록, 내가 힘을 쏟고 있는 영역과 놓치고 있는 영역 사이에 불균형이 크다는 뜻이에요. 차이가 17%p보다 작으면 다섯 영역이 고르게 채워진 것으로 봐요.</p>
+      </div>
+
+      <div class="sec"><p class="eyebrow">문장으로 보기</p><p class="small">내가 가장 높게, 가장 낮게 답한 문항이에요.</p></div>
+      <div class="card col" style="gap:8px">
+        <h2 class="ico"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 4-7 6.5-7 10.5A7 7 0 0 0 12 21a7 7 0 0 0 7-7.5C19 9.5 16 7 12 3Z" fill="#3F7A5C"/></svg>가장 높게 답한 문항</h2>
+        <div id="rTop"></div>
+        <h2 class="ico" style="margin-top:10px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3F7A5C" stroke-width="2" stroke-linecap="round"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6Zm0-1c0-3 2.5-5 6-5 0 3-2.5 5-6 5Z" fill="none" stroke="#3F7A5C" stroke-width="1.8" stroke-linejoin="round"/></svg>가장 낮게 답한 문항</h2>
+        <div id="rLow"></div>
+      </div>
+      <div class="card col" style="gap:0" data-html2canvas-ignore="true"><h2 style="margin-bottom:6px">30문항 전체 답</h2><div id="rAll"></div></div>
+
+      <div class="sec"><p class="eyebrow">다음 걸음</p><p class="small">세 가지 질문에 스스로 답해 보세요.</p></div>
+      <div class="card col" style="gap:0;padding-bottom:6px">
+        <h2 style="margin-bottom:12px">다음 걸음을 위한 세 가지 질문</h2>
+        <div class="nq"><span class="n">1</span><div class="col" style="gap:10px"><p class="small" id="q1a"></p><blockquote id="q1q"></blockquote><p class="qq">이 모습을 지켜 올 수 있었던 힘은 무엇인가요?</p></div></div>
+        <div class="nq"><span class="n">2</span><p class="qq" id="q2"></p></div>
+        <div class="nq"><span class="n">3</span><p class="qq">1년 뒤 이 진단을 다시 한다면, 무엇이 달라져 있으면 좋겠나요?</p></div>
+      </div>
+    </div>
+
+    <button class="btn go" id="saveImg" style="width:100%;flex:none;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>결과 이미지로 저장</button>
+    <div class="saved" id="saved"><p class="small" id="savedMsg">이미지를 길게 눌러 사진에 저장하세요.</p><img id="savedImg" alt="나의 결과 이미지"><a id="savedLink" download="삶과사역돌아보기_결과.png" class="btn" style="width:auto;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)">파일로 내려받기</a></div>
+    <p class="status" id="status"></p>
+    <div id="retryRow" style="display:none"><button class="btn" id="retry" style="width:auto;padding:0 20px">다시 보내기</button></div>
+    <button class="link" id="restart">새로 응답하기</button>
+    <div class="confirm" id="confirm">이 기기의 결과가 지워지고 처음부터 다시 시작합니다.
+      <div style="display:flex;gap:10px"><button class="btn" id="cNo">취소</button><button class="btn go" id="cYes">다시 시작</button></div>
+    </div>
+    <div style="height:28px"></div>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const SCRIPT_URL = "";
+
+const BAT = [
+  ["에너지","지금 내 몸과 마음의 에너지는 몇 칸인가요?","완전히 방전됨","가득 차 있음"],
+  ["소명감","지금 이 자리가 하나님이 부르신 자리라는 확신은 몇 칸인가요?","잃어버린 것 같음","분명함"],
+  ["기쁨","요즘 사역 가운데 느끼는 기쁨은 몇 칸인가요?","기쁨이 없음","기쁨이 넘침"],
+  ["함께함","힘들 때 기댈 수 있는 사람이 곁에 있다는 느낌은 몇 칸인가요?","혼자라고 느낌","늘 함께라고 느낌"]
+];
+const SCALE = ["전혀<br>아니다","거의<br>아니다","가끔<br>그렇다","자주<br>그렇다","늘<br>그렇다"];
+const AREAS = [
+  {s:"복음", n:"복음 중심의 성경적 교회", c:"#7F77DD", it:[
+    "나는 하나님 나라 복음을 내 삶의 가장 중요한 이야기로 붙들고 산다.",
+    "나는 말씀을 묵상할 때, 그 말씀이 먼저 나에게 들리도록 한다.",
+    "나는 바쁜 가운데서도 하나님과 함께 머무는 기도의 시간을 지킨다.",
+    "나는 말씀을 전하거나 가르칠 때, 도덕적 교훈보다 예수 그리스도의 복음이 드러나도록 준비한다.",
+    "나는 내가 섬기는 예배나 모임에서 사람들이 관객이 아니라 예배자로 참여하도록 준비한다.",
+    "나는 사역의 중요한 결정을 내릴 때, 먼저 말씀과 기도로 분별한다."]},
+  {s:"한 가족", n:"한 몸 한 가족으로 살아가는 교회", c:"#1D9E75", it:[
+    "나는 나의 약함을 믿을 만한 동역자에게 숨김없이 나눈다.",
+    "나는 가족(또는 가장 가까운 사람)과 친밀하게 보내는 시간을 꾸준히 지킨다.",
+    "나는 몸과 마음이 온전히 쉬는 안식의 시간을 지킨다.",
+    "나는 내가 맡은 공동체에서 지체들이 삶을 진실하게 나누도록 돕는다.",
+    "나는 공동체 안에 갈등이 생기면 피하거나 덮지 않고, 복음의 원리로 화해를 돕는다.",
+    "나는 다른 사역자들과 서로의 사역을 도우며 한 팀으로 일한다."]},
+  {s:"제자", n:"영혼을 구원하여 제자 만드는 교회", c:"#D85A30", it:[
+    "나는 예수님을 모르는 사람(찾는이)의 이름을 구체적으로 품고 기도한다.",
+    "나는 시간을 내어 교회 밖의 찾는이와 인격적인 관계를 맺는다.",
+    "나는 찾는이가 사는 세상을 이해하려고 의도적으로 배운다.",
+    "나는 찾는이에게 복음을 직접 소개하거나, 복음을 소개하는 과정(풍삶초 등)을 섬긴다.",
+    "나는 성도 한 사람의 신앙 성장에 동행하며 양육한다.",
+    "나는 내가 하는 사역을 다른 사람도 할 수 있도록 다음 이끄미를 의도적으로 키운다."]},
+  {s:"다음세대", n:"다음세대를 책임지고 준비하는 교회", c:"#EF9F27", it:[
+    "나는 다음세대가 사는 세상을 이해하려고 관심을 기울인다.",
+    "나는 우리 교회의 다음세대와 신앙에 대해 대화한다.",
+    "나는 교회 안의 다음세대에게 먼저 다가가 이름을 불러 준다.",
+    "나는 내가 맡은 사역에서 다음세대가 구경꾼이 아니라 함께하는 사람으로 참여할 자리를 만든다.",
+    "나는 부모가 가정에서 자녀에게 신앙을 가르치도록 돕는다.",
+    "나는 다음세대에게 실제 역할과 책임을 맡긴다."]},
+  {s:"하나님 나라", n:"도시 속에 하나님 나라를 확장하는 교회", c:"#378ADD", it:[
+    "나는 교회 안팎의 사회적 약자를 돌보는 일에 내 시간을 쓴다.",
+    "나는 십일조 외에도 이웃과 선교를 위해 자발적으로 재정을 나눈다.",
+    "나는 사회 이슈를 기독교 세계관으로 분별하기 위해 읽고 배운다.",
+    "나는 성도들이 자신의 일터와 일상을 하나님 나라의 사명지로 살도록 돕는다.",
+    "나는 내가 맡은 사역이 교회 안에만 머물지 않고 지역 사회를 섬기는 일로 이어지게 한다.",
+    "나는 우리 교회 밖의 동역자와 함께 하나님 나라를 위해 일한다."]}
+];
+const HERO = document.querySelector('[data-s="memo"] .hero').outerHTML;
+
+const KEY = "ministry-reflect-forest-v1";
+const blank = () => ({b:[null,null,null,null], a:AREAS.map(()=>[null,null,null,null,null,null]), memo:""});
+let st = blank();
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.a) && s.a.length === 5 && Array.isArray(s.b) && s.b.length === 4) st = s; } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+const clearDraft = () => { try { localStorage.removeItem(KEY); } catch(e) {} };
+
+document.getElementById("batQ").innerHTML = BAT.map((b,i)=>`
+  <div class="bq" id="bq${i}">
+    <p><b>${b[0]}</b>${b[1]}</p>
+    <div class="bat">
+      <button type="button" class="zero" data-b="${i}" data-v="0" aria-label="${b[0]} 0칸">0칸</button>
+      <div class="cellsw"><div class="cells">${[1,2,3,4,5].map(v=>`<button type="button" data-b="${i}" data-v="${v}" aria-label="${b[0]} ${v}칸"></button>`).join("")}</div><div class="nub"></div></div>
+    </div>
+    <div class="anch"><span>0칸 · ${b[2]}</span><span>5칸 · ${b[3]}</span></div>
+  </div>`).join("");
+
+document.getElementById("areaSteps").innerHTML = AREAS.map((a,ai)=>`
+  <section class="step" data-s="a${ai}">
+    ${HERO}
+    <div class="body">
+      <div class="prog"><div class="bar"><i></i></div><span></span></div>
+      <span class="tag"><i style="background:${a.c}"></i>${ai+1} / 5 · ${a.s}</span>
+      <h1 class="fit">${a.n}</h1>
+      <p class="lead">지난 1년을 돌아보며, 지금의 모습에 가장 가까운 것을 골라 주세요.</p>
+      ${a.it.map((t,ii)=>`${ii===0?'<p class="grp">개인영역</p>':''}${ii===3?'<p class="grp">사역영역</p>':''}
+        <div class="q" id="q${ai}-${ii}">
+          <p>${ii%3+1}. ${t}</p>
+          <div class="opts">${SCALE.map((s,v)=>`<button type="button" data-q="${ai}-${ii}" data-v="${v}">${s}</button>`).join("")}</div>
+        </div>`).join("")}
+      <p class="err" data-err></p>
+      <div class="sp"></div>
+      <div class="nav"><button class="btn" data-go="prev">이전</button><button class="btn go" data-go="next">다음</button></div>
+    </div>
+  </section>`).join("");
+
+document.getElementById("lg").innerHTML = AREAS.map(a=>`<span><i style="background:${a.c}"></i>${a.s}</span>`).join("");
+
+const steps = [...document.querySelectorAll(".step")];
+const TOTAL = steps.length - 2;
+steps.forEach((s,k)=>{ const p = s.querySelector(".prog"); if (p) { p.querySelector("i").style.width = Math.round(k/TOTAL*100) + "%"; p.querySelector("span").textContent = `${k} / ${TOTAL}`; } });
+let cur = 0, submitted = false;
+
+function paintBat(i){
+  const v = st.b[i];
+  document.querySelectorAll(`[data-b="${i}"]`).forEach(el=>{
+    const n = +el.dataset.v;
+    el.classList.toggle("on", v !== null && (n === 0 ? v === 0 : n <= v));
+    el.setAttribute("aria-pressed", v === n ? "true" : "false");
+  });
+}
+function paintQ(ai, ii){
+  const v = st.a[ai][ii];
+  document.querySelectorAll(`[data-q="${ai}-${ii}"]`).forEach(el=>{
+    const on = +el.dataset.v === v;
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function paintAll(){ BAT.forEach((_,i)=>paintBat(i)); AREAS.forEach((a,ai)=>a.it.forEach((_,ii)=>paintQ(ai,ii))); }
+paintAll();
+const memo = document.getElementById("memo");
+memo.value = st.memo || "";
+memo.addEventListener("input", ()=>{ st.memo = memo.value; save(); });
+
+function fitTitles(){
+  document.querySelectorAll(".step.cur h1.fit").forEach(h=>{
+    let fs = 26; h.style.fontSize = fs + "px";
+    while (h.scrollWidth > h.clientWidth && fs > 12) { fs -= .5; h.style.fontSize = fs + "px"; }
+  });
+}
+function show(i){
+  cur = i;
+  steps.forEach((s,k)=>s.classList.toggle("cur", k === i));
+  fitTitles();
+  window.scrollTo({top:0});
+}
+addEventListener("resize", fitTitles);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
+function check(i){
+  const name = steps[i].dataset.s;
+  let missing = [];
+  if (name === "bat") missing = st.b.map((v,k)=>v===null?"bq"+k:null).filter(Boolean);
+  if (/^a\d$/.test(name)) { const ai = +name[1]; missing = st.a[ai].map((v,k)=>v===null?`q${ai}-${k}`:null).filter(Boolean); }
+  steps[i].querySelectorAll(".miss").forEach(el=>el.classList.remove("miss"));
+  const err = steps[i].querySelector("[data-err]");
+  if (missing.length) {
+    missing.forEach(id=>document.getElementById(id).classList.add("miss"));
+    if (err) err.textContent = `아직 고르지 않은 문항이 ${missing.length}개 있어요.`;
+    document.getElementById(missing[0]).scrollIntoView({behavior:"smooth", block:"center"});
+    return false;
+  }
+  if (err) err.textContent = "";
+  return true;
+}
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-b]");
+  if (b) { const i = +b.dataset.b; st.b[i] = +b.dataset.v; paintBat(i); document.getElementById("bq"+i).classList.remove("miss"); save(); return; }
+  const q = e.target.closest("[data-q]");
+  if (q) { const [ai,ii] = q.dataset.q.split("-").map(Number); st.a[ai][ii] = +q.dataset.v; paintQ(ai,ii); document.getElementById(`q${ai}-${ii}`).classList.remove("miss"); save(); return; }
+  const g = e.target.closest("[data-go]");
+  if (g) { if (g.dataset.go === "next") { if (check(cur)) show(cur + 1); } else show(cur - 1); }
+});
+
+const statusEl = document.getElementById("status");
+function setStatus(t, bad){ statusEl.textContent = t; statusEl.classList.toggle("bad", !!bad); document.getElementById("retryRow").style.display = bad ? "block" : "none"; }
+function send(){
+  if (!SCRIPT_URL) { setStatus("아직 저장 주소가 연결되지 않아 응답은 저장되지 않았어요."); return; }
+  setStatus("응답을 익명으로 보내는 중이에요…");
+  const body = JSON.stringify({batteries: st.b.slice(), items: st.a.flat(), memo: (st.memo || "").trim()});
+  fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body})
+    .then(()=>{ setStatus("응답이 익명으로 저장되었어요. 감사합니다."); clearDraft(); })
+    .catch(()=>setStatus("저장하지 못했어요. 인터넷 연결을 확인하고 다시 보내기를 눌러 주세요.", true));
+}
+document.getElementById("retry").addEventListener("click", send);
+
+const ANS = ["전혀 아니다","거의 아니다","가끔 그렇다","자주 그렇다","늘 그렇다"];
+const $ = id => document.getElementById(id);
+const pc = (v,m) => Math.round(v/m*100);
+function renderReport(){
+  const d = new Date();
+  $("rDate").textContent = `삶과 사역 돌아보기 · ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
+  const sums = st.a.map(r=>r.reduce((x,y)=>x+y,0));
+  const pcts = sums.map(v=>pc(v,24));
+  const P = st.a.reduce((t,r)=>t+r[0]+r[1]+r[2],0), M = st.a.reduce((t,r)=>t+r[3]+r[4]+r[5],0);
+  let hi = 0, lo = 0;
+  pcts.forEach((p,k)=>{ if (p > pcts[hi]) hi = k; if (p < pcts[lo]) lo = k; });
+  const gap = pcts[hi] - pcts[lo], uneven = gap >= 17, big = pcts.reduce((x,y)=>x+y,0)/5 >= 60;
+  const TYPES = {
+    "1-0": ["힘 있게 구르는 바퀴","다섯 영역이 고르게, 많이 채워져 있어요."],
+    "0-0": ["애쓰며 구르는 바퀴","다섯 영역이 고르게 채워져 있지만, 아직 채울 곳이 많아요."],
+    "1-1": ["덜컹이며 구르는 바퀴","대부분의 영역은 잘 채워져 있지만, 비어 있는 영역이 있어요."],
+    "0-1": ["숨 고르는 바퀴","비어 있는 곳이 많고, 영역 사이의 차이도 커요."]
+  };
+  const t = TYPES[`${big?1:0}-${uneven?1:0}`];
+  $("rType").textContent = t[0];
+  $("rTypeDesc").textContent = t[1];
+  $("rLine").innerHTML = uneven
+    ? `가장 높은 영역은 <b>${AREAS[hi].s}</b>, 가장 낮은 영역은 <b>${AREAS[lo].s}</b>예요.`
+    : "다섯 영역이 비슷하게 채워져 있어요.";
+
+  $("rBat").innerHTML = BAT.map((b,i)=>`<div class="rb" style="grid-template-columns:64px minmax(0,1fr) 34px"><span>${b[0]}</span><div class="rcw" role="img" aria-label="${b[0]} ${st.b[i]}칸"><div class="rc">${[1,2,3,4,5].map(v=>`<i class="${v<=st.b[i]?"on":""}"></i>`).join("")}</div><div class="rnub"></div></div><small style="font-size:13px;color:var(--sub);text-align:right">${st.b[i]}칸</small></div>`).join("");
+
+  $("rAreas").innerHTML = AREAS.map((a,k)=>{
+    const p = st.a[k][0]+st.a[k][1]+st.a[k][2], m = st.a[k][3]+st.a[k][4]+st.a[k][5];
+    return `<div class="ar"><div class="hd"><i style="background:${a.c}"></i><span>${a.s}</span><b>${pcts[k]}%</b></div>
+      <div class="pb"><i style="width:${pcts[k]}%;background:${a.c}"></i></div>
+      <div class="two"><div class="sub">개인 ${pc(p,12)}%<div class="pb s"><i style="width:${pc(p,12)}%;background:#A9CBB2"></i></div></div><div class="sub">사역 ${pc(m,12)}%<div class="pb s"><i style="width:${pc(m,12)}%;background:#3F7A5C"></i></div></div></div></div>`;
+  }).join("");
+
+  const pP = pc(P,60), pM = pc(M,60), dPM = pM - pP;
+  $("kP").textContent = pP + "%"; $("kM").textContent = pM + "%";
+  $("rPM").textContent = Math.abs(dPM) < 5 ? "개인영역과 사역영역이 비슷해요."
+    : dPM > 0 ? `사역영역이 개인영역보다 ${dPM}%p 높아요.` : `개인영역이 사역영역보다 ${-dPM}%p 높아요.`;
+
+  $("gLo").style.left = pcts[lo] + "%"; $("gLo").style.background = AREAS[lo].c;
+  $("gHi").style.left = pcts[hi] + "%"; $("gHi").style.background = AREAS[hi].c;
+  $("gFill").style.left = pcts[lo] + "%"; $("gFill").style.width = gap + "%";
+  $("gLoT").textContent = `${AREAS[lo].s} ${pcts[lo]}%`; $("gHiT").textContent = `${AREAS[hi].s} ${pcts[hi]}%`;
+  $("rGap").innerHTML = `최고 영역과 최저 영역은 <b style="color:var(--acc)">${gap}%p</b> 차이가 나요.`;
+
+  const flat = [];
+  st.a.forEach((r,k)=>r.forEach((v,i)=>flat.push({k,i,v})));
+  const top = [...flat].sort((x,y)=>y.v-x.v || (x.k*6+x.i)-(y.k*6+y.i)).slice(0,2);
+  const low = [...flat].sort((x,y)=>x.v-y.v || (x.k*6+x.i)-(y.k*6+y.i)).slice(0,2);
+  const itHTML = (o,cls) => `<div class="it"><span class="ar2"><i style="background:${AREAS[o.k].c}"></i>${AREAS[o.k].s} · ${o.i<3?"개인":"사역"}</span><p>${AREAS[o.k].it[o.i]}</p><span class="chip ${cls}">${ANS[o.v]}</span></div>`;
+  $("rTop").innerHTML = top.map(o=>itHTML(o,"")).join("");
+  $("rLow").innerHTML = low.map(o=>itHTML(o,"lo")).join("");
+
+  const chev = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#4E6B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $("rAll").innerHTML = AREAS.map((a,k)=>`<details class="acc"><summary><i style="background:${a.c}"></i>${a.s}<em>6문항</em>${chev}</summary>
+    ${a.it.map((t,i)=>`<div class="qa"><p>${i<3?"개인":"사역"}${i%3+1}. ${t}</p><span>${ANS[st.a[k][i]]}</span></div>`).join("")}</details>`).join("");
+
+  let qk = hi, qi = 0;
+  if (uneven) { st.a[hi].forEach((v,i)=>{ if (v > st.a[hi][qi]) qi = i; }); }
+  else { qk = top[0].k; qi = top[0].i; }
+  $("q1a").textContent = `「${AREAS[qk].s}」 영역에서 가장 높게 답한 문항이에요.`;
+  $("q1q").textContent = AREAS[qk].it[qi];
+  $("q2").textContent = uneven
+    ? `「${AREAS[lo].s}」 영역을 더 채우기 위해, 이번 달 해 볼 수 있는 작은 일 하나는 무엇인가요?`
+    : "다섯 영역 가운데 더 채우고 싶은 영역을 위해, 이번 달 해 볼 수 있는 작은 일 하나는 무엇인가요?";
+}
+document.getElementById("submit").addEventListener("click", ()=>{
+  st.memo = memo.value; save();
+  renderReport();
+  $("saved").classList.remove("on");
+  show(steps.length - 1);
+  startWheel();
+  if (!submitted) { submitted = true; send(); }
+});
+$("saveImg").addEventListener("click", ()=>{
+  const msg = $("savedMsg");
+  if (typeof html2canvas !== "function") { $("saved").classList.add("on"); $("savedImg").style.display = "none"; $("savedLink").style.display = "none"; msg.textContent = "이 화면에서는 이미지를 만들 수 없어요. 화면을 캡처해 주세요."; return; }
+  $("saveImg").disabled = true; $("saveImg").lastChild.textContent = "이미지를 만드는 중…";
+  cancelAnimationFrame(raf);
+  const keep = S ? {x:S.x, th:S.th} : null;
+  if (S) { S.x = W/2; S.th = 0; draw(); }
+  const resume = () => { if (S && keep) { S.x = keep.x; S.th = keep.th; } last = 0; if (S && !reduce) raf = requestAnimationFrame(frame); };
+  html2canvas($("report"), {backgroundColor:"#F3F7F2", scale:2, onclone:(doc)=>{ doc.getElementById("report").style.padding = "20px"; }}).then(c=>{
+    const url = c.toDataURL("image/png");
+    $("savedImg").src = url; $("savedImg").style.display = "block";
+    $("savedLink").href = url; $("savedLink").style.display = "flex";
+    msg.textContent = "이미지를 길게 눌러 사진에 저장하세요. 컴퓨터에서는 아래 버튼을 누르세요.";
+    $("saved").classList.add("on"); $("saved").scrollIntoView({behavior:"smooth", block:"start"});
+  }).catch(()=>{ $("saved").classList.add("on"); $("savedImg").style.display = "none"; $("savedLink").style.display = "none"; msg.textContent = "이미지를 만들지 못했어요. 화면을 캡처해 주세요."; })
+  .finally(()=>{ resume(); $("saveImg").disabled = false; $("saveImg").lastChild.textContent = "결과 이미지로 저장"; });
+});
+
+const cv = document.getElementById("wheel"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, R = 100, S = null, raf = 0, last = 0, T = 0;
+function build(keep){
+  const sc = st.a.map(r=>r.reduce((x,y)=>x+y,0));
+  const rs = sc.map(v=>R*Math.max(v/24, .06));
+  const p = [];
+  rs.forEach((r,k)=>{ const a0 = -Math.PI/2 + k*2*Math.PI/5; for (let j=0;j<=12;j++){ const a = a0 + j*(2*Math.PI/5)/12; p.push([r*Math.cos(a), r*Math.sin(a)]); } });
+  const avg = rs.reduce((x,y)=>x+y,0)/5, mx = Math.max(...rs), mn = Math.min(...rs);
+  const creak = Math.min(1, Math.max(0, ((mx-mn)/R - .12)/.4));
+  const spin = Math.min(1, Math.max(0, (.68 - avg/R)/.2)) * (1 - creak*.7);
+  S = {rs, p, avg, mx, creak, spin, th: keep ? keep.th : 0, x: keep ? keep.x : (reduce ? W/2 : -R)};
+}
+function size(){
+  const d = devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  if (!W) return;
+  cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0);
+  R = Math.min(100, W*.3, (H-36)/2);
+  if (S) { build(S); if (reduce) { S.x = W/2; draw(); } }
+}
+const ro = new ResizeObserver(size); ro.observe(cv);
+function contact(){ let m = -1e9; const c = Math.cos(S.th), s = Math.sin(S.th); for (const [a,b] of S.p){ const y = a*s + b*c; if (y > m) m = y; } return m; }
+function draw(){
+  const g = H - 16, rc = contact(), bob = reduce ? 0 : S.spin*Math.abs(Math.sin(T*22))*1.6;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#DCE8DF";
+  ctx.beginPath(); ctx.moveTo(0,g); ctx.bezierCurveTo(W*.3,g-8,W*.7,g-8,W,g); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  if (S.spin > .3 && !reduce) {
+    ctx.strokeStyle = "#A9CBB2"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let k=0;k<3;k++){ const y = g-10-k*9, len = 12 + ((T*60 + k*9) % 16); ctx.beginPath(); ctx.moveTo(S.x-rc-10, y); ctx.lineTo(S.x-rc-10-len, y); ctx.stroke(); }
+  }
+  ctx.save(); ctx.translate(S.x, g - 4 - rc - bob); ctx.rotate(S.th);
+  ctx.setLineDash([3,5]); ctx.strokeStyle = "#CFDDD3"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  S.rs.forEach((r,k)=>{ const a0 = -Math.PI/2 + k*2*Math.PI/5; ctx.fillStyle = AREAS[k].c; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,a0,a0+2*Math.PI/5); ctx.closePath(); ctx.fill(); });
+  ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3;
+  for (let k=0;k<5;k++){ const a = -Math.PI/2 + k*2*Math.PI/5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R*Math.cos(a), R*Math.sin(a)); ctx.stroke(); }
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function frame(ts){
+  const dt = last ? Math.min((ts-last)/1000, .05) : 0; last = ts; T += dt;
+  let rc = contact();
+  const wRoll = (62/S.avg) * (1 - S.creak + S.creak*Math.pow(Math.max(rc/S.mx, .15), 2.2)*1.9);
+  S.th += wRoll*(1 + 2.4*S.spin)*dt;
+  rc = contact();
+  S.x += ((1-S.spin)*wRoll*rc + S.spin*34)*dt;
+  if (S.x > W + R + 10) S.x = -R - 10;
+  draw();
+  raf = requestAnimationFrame(frame);
+}
+function startWheel(){
+  cancelAnimationFrame(raf); last = 0; S = null;
+  requestAnimationFrame(()=>{ size(); build(null); if (reduce) draw(); else raf = requestAnimationFrame(frame); });
+}
+
+const conf = document.getElementById("confirm");
+document.getElementById("restart").addEventListener("click", ()=>conf.classList.add("on"));
+document.getElementById("cNo").addEventListener("click", ()=>conf.classList.remove("on"));
+document.getElementById("cYes").addEventListener("click", ()=>{
+  cancelAnimationFrame(raf); clearDraft(); st = blank();
+  memo.value = ""; submitted = false; conf.classList.remove("on"); setStatus("");
+  $("saved").classList.remove("on");
+  paintAll(); show(0);
+});
+}
+</script>
+</body>
+</html>
