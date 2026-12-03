@@ -117,6 +117,10 @@ details p{margin:4px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;lin
 .range .dot{top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid #fff}
 .rlab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub);margin-top:-8px}
 .ico{display:flex;align-items:center;gap:8px}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tier{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--acc)}
+.tier.mid{background:#FBF1D6;color:#7A5A12}
+.tier.big{background:#FBE3D6;color:#8A3A22}
 .it{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .it .ar2{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.it .ar2 i{width:8px;height:8px;border-radius:50%}
 .it p{margin:0;font-size:15px;line-height:1.55}
@@ -219,11 +223,12 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
         <p class="txt" id="rPM"></p>
       </div>
       <div class="card col">
-        <h2>최고·최저 영역의 차이</h2>
+        <div class="gh"><h2>최고·최저 영역의 차이</h2><span class="tier" id="gTier"></span></div>
         <div class="range"><i class="track"></i><i class="fill" id="gFill"></i><i class="dot" id="gLo"></i><i class="dot" id="gHi"></i></div>
         <div class="rlab"><span id="gLoT"></span><span id="gHiT"></span></div>
         <p class="txt" id="rGap"></p>
-        <p class="small" style="font-size:13px;line-height:1.6">이 차이가 클수록, 내가 힘을 쏟고 있는 영역과 놓치고 있는 영역 사이에 불균형이 크다는 뜻이에요. 차이가 17%p보다 작으면 다섯 영역이 고르게 채워진 것으로 봐요.</p>
+        <p class="txt" id="rGapNote"></p>
+        <p class="small" style="font-size:12px;line-height:1.6">17%p 미만은 고른 편, 17~33%p는 차이가 있는 편, 34%p 이상은 차이가 큰 편으로 봐요.</p>
       </div>
 
       <div class="sec"><p class="eyebrow">문장으로 보기</p><p class="small">내가 가장 높게, 가장 낮게 답한 문항이에요.</p></div>
@@ -470,6 +475,13 @@ function renderReport(){
   $("gFill").style.left = pcts[lo] + "%"; $("gFill").style.width = gap + "%";
   $("gLoT").textContent = `${AREAS[lo].s} ${pcts[lo]}%`; $("gHiT").textContent = `${AREAS[hi].s} ${pcts[hi]}%`;
   $("rGap").innerHTML = `최고 영역과 최저 영역은 <b style="color:var(--acc)">${gap}%p</b> 차이가 나요.`;
+  const H_ = AREAS[hi].s, L_ = AREAS[lo].s;
+  const eun = w => { const c = w.charCodeAt(w.length-1) - 0xAC00; return (c >= 0 && c <= 11171 && c % 28) ? "은" : "는"; };
+  const tier = gap < 17 ? (big ? ["고른 편","",`다섯 영역이 고르고 넉넉하게 채워져 있어요. 지금의 균형을 지켜 가면 좋겠어요.`] : ["고른 편","",`다섯 영역이 고르게 채워져 있지만, 전체적으로 아직 채울 곳이 많아요. 고르게 애쓰고 있는 지금, 한 영역씩 조금 더 채워 가면 좋겠어요.`])
+    : gap < 34 ? ["차이가 있는 편","mid",`「${H_}」에는 힘을 쏟고 있지만, 「${L_}」${eun(L_)} 조금 덜 채워져 있어요. 두 영역 사이에 차이가 생기기 시작했어요.`]
+    : ["차이가 큰 편","big",`「${H_}」에는 힘을 많이 쏟고 있지만, 「${L_}」${eun(L_)} 많이 비어 있어요. 두 영역 사이의 불균형이 커요.`];
+  $("gTier").textContent = tier[0]; $("gTier").className = "tier " + tier[1];
+  $("rGapNote").textContent = tier[2];
 
   const flat = [];
   st.a.forEach((r,k)=>r.forEach((v,i)=>flat.push({k,i,v})));
@@ -499,7 +511,7 @@ function renderReport(){
   L.push("◆ 나의 배터리", ...BAT.map((b,i)=>`${b[0]}  ${bars(st.b[i])}  ${st.b[i]}칸`), "");
   L.push("◆ 영역별 점수", ...AREAS.map((a,k)=>`${a.s}  ${pcts[k]}%  (개인 ${pc(st.a[k][0]+st.a[k][1]+st.a[k][2],12)}% · 사역 ${pc(st.a[k][3]+st.a[k][4]+st.a[k][5],12)}%)`), "");
   L.push("◆ 전체 비율", `개인영역 ${pP}% · 사역영역 ${pM}%`, $("rPM").textContent, "");
-  L.push("◆ 최고·최저 영역의 차이", `${AREAS[hi].s} ${pcts[hi]}% − ${AREAS[lo].s} ${pcts[lo]}% = ${gap}%p`, "차이가 클수록 힘을 쏟고 있는 영역과 놓치고 있는 영역 사이의 불균형이 커요.", "");
+  L.push("◆ 최고·최저 영역의 차이", `${AREAS[hi].s} ${pcts[hi]}% − ${AREAS[lo].s} ${pcts[lo]}% = ${gap}%p (${tier[0]})`, tier[2], "");
   L.push("◆ 가장 높게 답한 문항", ...top.map(o=>`· [${AREAS[o.k].s} · ${o.i<3?"개인":"사역"}] ${AREAS[o.k].it[o.i]} (${ANS[o.v]})`), "");
   L.push("◆ 가장 낮게 답한 문항", ...low.map(o=>`· [${AREAS[o.k].s} · ${o.i<3?"개인":"사역"}] ${AREAS[o.k].it[o.i]} (${ANS[o.v]})`), "");
   L.push("◆ 다음 걸음을 위한 세 가지 질문",
