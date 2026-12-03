@@ -89,8 +89,6 @@ textarea::placeholder{color:#7D9488}
 .lg i{width:11px;height:11px;border-radius:3px}
 details summary{cursor:pointer;font-size:14px;color:var(--sub);padding:8px 0;min-height:44px;display:flex;align-items:center}
 details p{margin:4px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5;color:var(--acc)}
-.status{margin:0;font-size:14px;color:var(--sub)}
-.status.bad{color:var(--err)}
 .link{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;min-height:44px;align-self:center}
 .confirm{display:none;flex-direction:column;gap:10px;padding:14px 16px;border-radius:18px;background:var(--soft);font-size:15px}
 .confirm.on{display:flex}
@@ -247,8 +245,6 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
     <button class="btn go" id="copyTxt" style="width:100%;flex:none;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>결과를 텍스트로 복사하기</span></button>
     <p class="small" style="text-align:center;margin-top:-4px">메모장이나 카톡 나와의 채팅에 붙여 넣어 두면 언제든 다시 볼 수 있어요.</p>
     <div class="copied" id="copied"><p class="small" id="copiedMsg"></p><textarea id="copyBox" readonly></textarea></div>
-    <p class="status" id="status"></p>
-    <div id="retryRow" style="display:none"><button class="btn" id="retry" style="width:auto;padding:0 20px">다시 보내기</button></div>
     <button class="link" id="restart">새로 응답하기</button>
     <div class="confirm" id="confirm">이 기기의 결과가 지워지고 처음부터 다시 시작합니다.
       <div style="display:flex;gap:10px"><button class="btn" id="cNo">취소</button><button class="btn go" id="cYes">다시 시작</button></div>
@@ -418,17 +414,14 @@ document.addEventListener("click", e=>{
   if (g) { if (g.dataset.go === "next") { if (check(cur)) show(cur + 1); } else show(cur - 1); }
 });
 
-const statusEl = document.getElementById("status");
-function setStatus(t, bad){ statusEl.textContent = t; statusEl.classList.toggle("bad", !!bad); document.getElementById("retryRow").style.display = bad ? "block" : "none"; }
-function send(){
-  if (!SCRIPT_URL) { setStatus("아직 저장 주소가 연결되지 않아 응답은 저장되지 않았어요."); return; }
-  setStatus("응답을 익명으로 보내는 중이에요…");
+function send(tries){
+  if (!SCRIPT_URL) return;
+  const n = tries || 0;
   const body = JSON.stringify({batteries: st.b.slice(), items: st.a.flat(), memo: (st.memo || "").trim()});
   fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body})
-    .then(()=>{ setStatus("응답이 익명으로 저장되었어요. 감사합니다."); clearDraft(); })
-    .catch(()=>setStatus("저장하지 못했어요. 인터넷 연결을 확인하고 다시 보내기를 눌러 주세요.", true));
+    .then(()=>clearDraft())
+    .catch(()=>{ if (n < 3) setTimeout(()=>send(n + 1), 3000 * (n + 1)); });
 }
-document.getElementById("retry").addEventListener("click", send);
 
 let lastText = "";
 const ANS = ["전혀 아니다","거의 아니다","가끔 그렇다","자주 그렇다","늘 그렇다"];
@@ -590,7 +583,7 @@ document.getElementById("restart").addEventListener("click", ()=>conf.classList.
 document.getElementById("cNo").addEventListener("click", ()=>conf.classList.remove("on"));
 document.getElementById("cYes").addEventListener("click", ()=>{
   cancelAnimationFrame(raf); clearDraft(); st = blank();
-  memo.value = ""; submitted = false; conf.classList.remove("on"); setStatus("");
+  memo.value = ""; submitted = false; conf.classList.remove("on");
   $("copied").classList.remove("on");
   paintAll(); show(0);
 });
