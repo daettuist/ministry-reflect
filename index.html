@@ -52,7 +52,7 @@ h2{font-size:19px}
 .opts button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .bq{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
 .bq p{margin:0;font-size:15px;line-height:1.55}
-.bq b{font-family:"Gowun Dodum",sans-serif;font-weight:400;font-size:17px;color:var(--acc);margin-right:6px}
+.kw{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#fff;font-family:"Gowun Dodum",sans-serif;font-size:16px;border-radius:99px;padding:4px 14px 4px 11px;margin-bottom:2px}
 .bq.miss p{color:var(--err)}
 .bat{display:flex;align-items:center;gap:8px}
 .zero{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:12px}
@@ -62,6 +62,8 @@ h2{font-size:19px}
 .cells button{flex:1;height:38px;border:0;border-radius:6px;background:var(--cell);padding:0}
 .cells button.on{background:var(--sun)}
 .nub{width:6px;height:16px;background:var(--acc);border-radius:0 3px 3px 0}
+.cnt{flex:none;width:38px;text-align:right;font-size:15px;font-weight:700;color:var(--acc)}
+.cnt.none{color:#9DB3A6;font-weight:400}
 .anch{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--sub)}
 label.lab{font-size:13px;font-weight:700;color:var(--acc)}
 textarea{width:100%;height:240px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 16px;font-size:16px;line-height:1.6;resize:vertical}
@@ -105,6 +107,7 @@ details p{margin:4px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;lin
 .pb.s{height:6px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .two .sub{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.lg-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 .kpi{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
 .kpi span{font-size:13px;color:var(--sub)}.kpi b{font-size:26px;line-height:1.3}.kpi small{font-size:12px;color:var(--sub)}
 .range{position:relative;height:44px}
@@ -131,8 +134,8 @@ details.acc summary svg{transition:transform .2s}details.acc[open] summary svg{t
 .nq .n{flex:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .qq{margin:0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5}
 blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
-.saved{display:none;flex-direction:column;gap:10px;align-items:stretch}.saved.on{display:flex}
-.saved img{width:100%;border-radius:16px;border:1px solid var(--line)}
+.copied{display:none;flex-direction:column;gap:8px}.copied.on{display:flex}
+.copied textarea{height:260px;font-size:13px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.prog .bar i{transition:none}}
 </style>
 </head>
@@ -230,7 +233,7 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
         <h2 class="ico" style="margin-top:10px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3F7A5C" stroke-width="2" stroke-linecap="round"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6Zm0-1c0-3 2.5-5 6-5 0 3-2.5 5-6 5Z" fill="none" stroke="#3F7A5C" stroke-width="1.8" stroke-linejoin="round"/></svg>가장 낮게 답한 문항</h2>
         <div id="rLow"></div>
       </div>
-      <div class="card col" style="gap:0" data-html2canvas-ignore="true"><h2 style="margin-bottom:6px">30문항 전체 답</h2><div id="rAll"></div></div>
+      <div class="card col" style="gap:0"><h2 style="margin-bottom:6px">30문항 전체 답</h2><div id="rAll"></div></div>
 
       <div class="sec"><p class="eyebrow">다음 걸음</p><p class="small">세 가지 질문에 스스로 답해 보세요.</p></div>
       <div class="card col" style="gap:0;padding-bottom:6px">
@@ -241,8 +244,9 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
       </div>
     </div>
 
-    <button class="btn go" id="saveImg" style="width:100%;flex:none;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>결과 이미지로 저장</button>
-    <div class="saved" id="saved"><p class="small" id="savedMsg">이미지를 길게 눌러 사진에 저장하세요.</p><img id="savedImg" alt="나의 결과 이미지"><a id="savedLink" download="삶과사역돌아보기_결과.png" class="btn" style="width:auto;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)">파일로 내려받기</a></div>
+    <button class="btn go" id="copyTxt" style="width:100%;flex:none;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>결과를 텍스트로 복사하기</span></button>
+    <p class="small" style="text-align:center;margin-top:-4px">메모장이나 카톡 나와의 채팅에 붙여 넣어 두면 언제든 다시 볼 수 있어요.</p>
+    <div class="copied" id="copied"><p class="small" id="copiedMsg"></p><textarea id="copyBox" readonly></textarea></div>
     <p class="status" id="status"></p>
     <div id="retryRow" style="display:none"><button class="btn" id="retry" style="width:auto;padding:0 20px">다시 보내기</button></div>
     <button class="link" id="restart">새로 응답하기</button>
@@ -255,7 +259,6 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 {
 const SCRIPT_URL = "";
@@ -315,10 +318,12 @@ const clearDraft = () => { try { localStorage.removeItem(KEY); } catch(e) {} };
 
 document.getElementById("batQ").innerHTML = BAT.map((b,i)=>`
   <div class="bq" id="bq${i}">
-    <p><b>${b[0]}</b>${b[1]}</p>
+    <span class="kw"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="15.5" y="4" width="2" height="4" rx="1" fill="currentColor"/><rect x="3" y="3" width="6" height="6" rx="1" fill="#F2C14E"/></svg>${b[0]}</span>
+    <p>${b[1]}</p>
     <div class="bat">
       <button type="button" class="zero" data-b="${i}" data-v="0" aria-label="${b[0]} 0칸">0칸</button>
       <div class="cellsw"><div class="cells">${[1,2,3,4,5].map(v=>`<button type="button" data-b="${i}" data-v="${v}" aria-label="${b[0]} ${v}칸"></button>`).join("")}</div><div class="nub"></div></div>
+      <span class="cnt" id="cnt${i}" aria-live="polite">–</span>
     </div>
     <div class="anch"><span>0칸 · ${b[2]}</span><span>5칸 · ${b[3]}</span></div>
   </div>`).join("");
@@ -351,6 +356,8 @@ let cur = 0, submitted = false;
 
 function paintBat(i){
   const v = st.b[i];
+  const c = document.getElementById("cnt"+i);
+  if (c) { c.textContent = v === null ? "–" : v + "칸"; c.classList.toggle("none", v === null); }
   document.querySelectorAll(`[data-b="${i}"]`).forEach(el=>{
     const n = +el.dataset.v;
     el.classList.toggle("on", v !== null && (n === 0 ? v === 0 : n <= v));
@@ -423,6 +430,7 @@ function send(){
 }
 document.getElementById("retry").addEventListener("click", send);
 
+let lastText = "";
 const ANS = ["전혀 아니다","거의 아니다","가끔 그렇다","자주 그렇다","늘 그렇다"];
 const $ = id => document.getElementById(id);
 const pc = (v,m) => Math.round(v/m*100);
@@ -454,7 +462,7 @@ function renderReport(){
     const p = st.a[k][0]+st.a[k][1]+st.a[k][2], m = st.a[k][3]+st.a[k][4]+st.a[k][5];
     return `<div class="ar"><div class="hd"><i style="background:${a.c}"></i><span>${a.s}</span><b>${pcts[k]}%</b></div>
       <div class="pb"><i style="width:${pcts[k]}%;background:${a.c}"></i></div>
-      <div class="two"><div class="sub">개인 ${pc(p,12)}%<div class="pb s"><i style="width:${pc(p,12)}%;background:#A9CBB2"></i></div></div><div class="sub">사역 ${pc(m,12)}%<div class="pb s"><i style="width:${pc(m,12)}%;background:#3F7A5C"></i></div></div></div></div>`;
+      <div class="two"><div class="sub"><span><i class="lg-dot" style="background:#6DA986"></i>개인 ${pc(p,12)}%</span><div class="pb s"><i style="width:${pc(p,12)}%;background:#6DA986"></i></div></div><div class="sub"><span><i class="lg-dot" style="background:#5E987C"></i>사역 ${pc(m,12)}%</span><div class="pb s"><i style="width:${pc(m,12)}%;background:#5E987C"></i></div></div></div></div>`;
   }).join("");
 
   const pP = pc(P,60), pM = pc(M,60), dPM = pM - pP;
@@ -488,31 +496,36 @@ function renderReport(){
   $("q2").textContent = uneven
     ? `「${AREAS[lo].s}」 영역을 더 채우기 위해, 이번 달 해 볼 수 있는 작은 일 하나는 무엇인가요?`
     : "다섯 영역 가운데 더 채우고 싶은 영역을 위해, 이번 달 해 볼 수 있는 작은 일 하나는 무엇인가요?";
+
+  const bars = n => "■".repeat(n) + "□".repeat(5-n);
+  const L = [];
+  L.push(`[삶과 사역 돌아보기] ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`, "");
+  L.push("◆ 나의 바퀴 유형", t[0], t[1], uneven ? `가장 높은 영역은 ${AREAS[hi].s}, 가장 낮은 영역은 ${AREAS[lo].s}예요.` : "다섯 영역이 비슷하게 채워져 있어요.", "");
+  L.push("◆ 나의 배터리", ...BAT.map((b,i)=>`${b[0]}  ${bars(st.b[i])}  ${st.b[i]}칸`), "");
+  L.push("◆ 영역별 점수", ...AREAS.map((a,k)=>`${a.s}  ${pcts[k]}%  (개인 ${pc(st.a[k][0]+st.a[k][1]+st.a[k][2],12)}% · 사역 ${pc(st.a[k][3]+st.a[k][4]+st.a[k][5],12)}%)`), "");
+  L.push("◆ 전체 비율", `개인영역 ${pP}% · 사역영역 ${pM}%`, $("rPM").textContent, "");
+  L.push("◆ 최고·최저 영역의 차이", `${AREAS[hi].s} ${pcts[hi]}% − ${AREAS[lo].s} ${pcts[lo]}% = ${gap}%p`, "차이가 클수록 힘을 쏟고 있는 영역과 놓치고 있는 영역 사이의 불균형이 커요.", "");
+  L.push("◆ 가장 높게 답한 문항", ...top.map(o=>`· [${AREAS[o.k].s} · ${o.i<3?"개인":"사역"}] ${AREAS[o.k].it[o.i]} (${ANS[o.v]})`), "");
+  L.push("◆ 가장 낮게 답한 문항", ...low.map(o=>`· [${AREAS[o.k].s} · ${o.i<3?"개인":"사역"}] ${AREAS[o.k].it[o.i]} (${ANS[o.v]})`), "");
+  L.push("◆ 다음 걸음을 위한 세 가지 질문",
+    `1. ${$("q1a").textContent}`, `   "${AREAS[qk].it[qi]}"`, "   이 모습을 지켜 올 수 있었던 힘은 무엇인가요?", "",
+    `2. ${$("q2").textContent}`, "",
+    "3. 1년 뒤 이 진단을 다시 한다면, 무엇이 달라져 있으면 좋겠나요?");
+  lastText = L.join("\n");
 }
 document.getElementById("submit").addEventListener("click", ()=>{
   st.memo = memo.value; save();
   renderReport();
-  $("saved").classList.remove("on");
+  $("copied").classList.remove("on");
   show(steps.length - 1);
   startWheel();
   if (!submitted) { submitted = true; send(); }
 });
-$("saveImg").addEventListener("click", ()=>{
-  const msg = $("savedMsg");
-  if (typeof html2canvas !== "function") { $("saved").classList.add("on"); $("savedImg").style.display = "none"; $("savedLink").style.display = "none"; msg.textContent = "이 화면에서는 이미지를 만들 수 없어요. 화면을 캡처해 주세요."; return; }
-  $("saveImg").disabled = true; $("saveImg").lastChild.textContent = "이미지를 만드는 중…";
-  cancelAnimationFrame(raf);
-  const keep = S ? {x:S.x, th:S.th} : null;
-  if (S) { S.x = W/2; S.th = 0; draw(); }
-  const resume = () => { if (S && keep) { S.x = keep.x; S.th = keep.th; } last = 0; if (S && !reduce) raf = requestAnimationFrame(frame); };
-  html2canvas($("report"), {backgroundColor:"#F3F7F2", scale:2, onclone:(doc)=>{ doc.getElementById("report").style.padding = "20px"; }}).then(c=>{
-    const url = c.toDataURL("image/png");
-    $("savedImg").src = url; $("savedImg").style.display = "block";
-    $("savedLink").href = url; $("savedLink").style.display = "flex";
-    msg.textContent = "이미지를 길게 눌러 사진에 저장하세요. 컴퓨터에서는 아래 버튼을 누르세요.";
-    $("saved").classList.add("on"); $("saved").scrollIntoView({behavior:"smooth", block:"start"});
-  }).catch(()=>{ $("saved").classList.add("on"); $("savedImg").style.display = "none"; $("savedLink").style.display = "none"; msg.textContent = "이미지를 만들지 못했어요. 화면을 캡처해 주세요."; })
-  .finally(()=>{ resume(); $("saveImg").disabled = false; $("saveImg").lastChild.textContent = "결과 이미지로 저장"; });
+$("copyTxt").addEventListener("click", ()=>{
+  const lab = $("copyTxt").querySelector("span");
+  const ok = () => { lab.textContent = "복사했어요"; $("copied").classList.remove("on"); setTimeout(()=>{ lab.textContent = "결과를 텍스트로 복사하기"; }, 2000); };
+  const fallback = () => { $("copyBox").value = lastText; $("copiedMsg").textContent = "자동 복사가 되지 않았어요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요."; $("copied").classList.add("on"); $("copyBox").focus(); $("copyBox").select(); };
+  try { navigator.clipboard.writeText(lastText).then(ok, fallback); } catch(e) { fallback(); }
 });
 
 const cv = document.getElementById("wheel"), ctx = cv.getContext("2d");
@@ -578,7 +591,7 @@ document.getElementById("cNo").addEventListener("click", ()=>conf.classList.remo
 document.getElementById("cYes").addEventListener("click", ()=>{
   cancelAnimationFrame(raf); clearDraft(); st = blank();
   memo.value = ""; submitted = false; conf.classList.remove("on"); setStatus("");
-  $("saved").classList.remove("on");
+  $("copied").classList.remove("on");
   paintAll(); show(0);
 });
 }
