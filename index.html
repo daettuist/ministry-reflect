@@ -264,7 +264,14 @@ blockquote{margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;fo
 
 <script>
 {
+// ── 저장 설정 ─────────────────────────────────────
+// SCRIPT_URL: 구글 Apps Script 배포 주소를 따옴표 안에 붙여 넣으세요.
+// SURVEY_VERSION: 문항을 바꾸면 이 이름도 바꾸세요. (예: "v2")
+//   이름이 바뀌면 시트에 「응답 · v2」, 「문항 · v2」 탭이 새로 생기고,
+//   이전 응답은 이전 탭에 그대로 남습니다.
 const SCRIPT_URL = "";
+const SURVEY_VERSION = "v1";
+// ────────────────────────────────────────────────
 
 const BAT = [
   ["에너지","지금 내 몸과 마음의 에너지는 몇 칸인가요?","완전히 방전됨","가득 차 있음"],
@@ -421,11 +428,19 @@ document.addEventListener("click", e=>{
   if (g) { if (g.dataset.go === "next") { if (check(cur)) show(cur + 1); } else show(cur - 1); }
 });
 
+function payload(){
+  const part = i => (i < 3 ? "개인" : "사역") + (i % 3 + 1);
+  const headers = [...BAT.map(b=>b[0]),
+    ...AREAS.flatMap(a=>a.it.map((_,i)=>`${a.s}_${part(i)}`)),
+    ...AREAS.map(a=>`${a.s}_합계`), "교회에 전하는 마음"];
+  const row = [...st.b, ...st.a.flat(), ...st.a.map(r=>r.reduce((x,y)=>x+y,0)), (st.memo || "").trim()];
+  const guide = AREAS.flatMap(a=>a.it.map((t,i)=>[`${a.s}_${part(i)}`, a.n.replace(/<br>/g," "), part(i), t]));
+  return {version: SURVEY_VERSION, headers, row, guide};
+}
 function send(tries){
   if (!SCRIPT_URL) return;
   const n = tries || 0;
-  const body = JSON.stringify({batteries: st.b.slice(), items: st.a.flat(), memo: (st.memo || "").trim()});
-  fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body})
+  fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload())})
     .then(()=>clearDraft())
     .catch(()=>{ if (n < 3) setTimeout(()=>send(n + 1), 3000 * (n + 1)); });
 }
